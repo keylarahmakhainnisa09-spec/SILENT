@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kota Senyap</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--c:#121417;--k:#0B0C0E;--t:#1A2426;--r:#9E2A2B;--a:#D97706;--w:#F8FAFC;--g:#10B981;--y:#EAB308}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}
+html,body{margin:0;height:100%;background:var(--k);color:var(--w);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+h1,.w{font-family:Cinzel,"Playfair Display",Georgia,serif}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 70%,#1f3033,var(--k) 70%);z-index:20}
+#menu svg{position:absolute;left:0;bottom:0;width:100%;height:46%;opacity:.9;z-index:-1}
+#menu h1{font-size:clamp(44px,12vmin,110px);margin:0;letter-spacing:.06em;color:var(--w);text-shadow:0 0 30px #9E2A2B,0 4px 0 #000;animation:fl 6s infinite}
+@keyframes fl{0%,90%,100%{opacity:1}92%{opacity:.4}95%{opacity:.9}97%{opacity:.3}}
+#menu p{margin:0;max-width:34ch;color:#9fb0b3}
+.b{display:block;width:100%;margin:8px 0 0;padding:12px 16px;border:1px solid #3a4a4d;background:#1A2426;color:var(--w);font:600 15px Inter,sans-serif;text-align:left;border-radius:4px;cursor:pointer;touch-action:manipulation}
+.b:hover{border-color:var(--a)}
+.b.go{background:var(--r);border-color:var(--r);text-align:center}
+#menu .b{width:auto;min-width:190px;text-align:center}
+#hud{position:fixed;top:0;left:0;right:0;padding:8px 12px;display:none;justify-content:space-between;gap:10px;font-size:13px;z-index:5;pointer-events:none;background:linear-gradient(#0B0C0Ecc,transparent)}
+#hp{font-size:22px;color:var(--r);letter-spacing:2px}#hp i{color:#3a2a2b;font-style:normal}
+#obj{position:fixed;top:44px;left:12px;right:12px;font-size:13px;color:var(--y);z-index:5;display:none;text-shadow:0 1px 3px #000}
+#mu{pointer-events:auto;background:#1A2426;border:1px solid #3a4a4d;color:var(--w);border-radius:4px;padding:2px 8px;cursor:pointer}
+#ctl{display:none}
+#pad{position:fixed;left:3vmin;bottom:3vmin;width:min(34vmin,160px);height:min(34vmin,160px);border-radius:50%;background:#ffffff14;border:2px solid #ffffff33;z-index:6}
+#kn{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21%;border-radius:50%;background:#ffffff55}
+#act{position:fixed;right:3vmin;bottom:3vmin;display:flex;gap:2vmin;z-index:6;align-items:flex-end}
+.ab{width:min(22vmin,100px);height:min(22vmin,100px);border-radius:50%;border:2px solid #fff6;color:var(--w);font:700 13px Inter,sans-serif;background:#9E2A2Bcc}
+.ab.k{background:#D97706cc;width:min(19vmin,88px);height:min(19vmin,88px)}
+#m{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0B0C0Eb8;z-index:15;padding:10px}
+#mb{width:min(620px,100%);max-height:92vh;overflow:auto;background:#0B0C0Ef2;border:1px solid #3a4a4d;border-top:3px solid var(--r);padding:18px 20px;touch-action:pan-y;user-select:text}
+#mb p{margin:0 0 10px}#mb .w{color:var(--a);font-size:15px;letter-spacing:.04em}
+#mb h2{font-family:Cinzel,serif;margin:0 0 8px;font-size:22px}
+#mb ul{margin:0 0 10px;padding-left:20px}
+.ok{border-color:var(--g)!important;background:#0f3a2c!important}.no{border-color:var(--r)!important;background:#3a1517!important}
+#fb{margin-top:10px;font-size:14px}
+textarea{width:100%;min-height:70px;background:#1A2426;color:var(--w);border:1px solid #3a4a4d;border-radius:4px;padding:8px;font:inherit;user-select:text;touch-action:auto}
+.sc{font-size:34px;color:var(--y);font-family:Cinzel,serif}
+@media(max-height:520px){#mb{padding:12px 14px}#mb p{font-size:14px;margin-bottom:6px}.b{padding:8px 12px;font-size:14px}#menu svg{height:30%}}
+@media(prefers-reduced-motion:reduce){#menu h1{animation:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="hp"></span><span id="lv"></span><span id="sk"></span><span id="inv"></span><button id="mu" aria-label="Suara">🔊</button></div>
+<div id="obj"></div>
+<div id="ctl"><div id="pad"><div id="kn"></div></div>
+<div id="act"><button class="ab k" id="bk">Kumpulkan</button><button class="ab" id="bt">Tembak</button></div></div>
+<div id="m"><div id="mb"></div></div>
+<div id="menu">
+<svg viewBox="0 0 800 200" preserveAspectRatio="none"><g fill="#0B0C0E"><path d="M0 200V90l40-10v-30h50v50l30-8v-40h60v70h40V60l50-14v60h40V40h70v90h40V70l60 8v-28h60v60l40 4V30h50v90h60V80l50 10v110z"/></g><g fill="#D97706" opacity=".5"><rect x="62" y="62" width="8" height="10"/><rect x="298" y="52" width="8" height="10"/><rect x="520" y="96" width="8" height="10"/></g></svg>
+<h1>Kota Senyap</h1><p>Kamu terjebak di kota mati. Setiap jawaban menentukan siapa yang bertahan.</p>
+<button class="b go" id="st">Start</button><button class="b" id="mm">Suara: hidup</button></div>
+<script>
+const $=s=>document.querySelector(s),cv=$('#c'),x=cv.getContext('2d'),m=$('#m'),mb=$('#mb');
+let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
+/* ---------- audio ---------- */
+let A,mg,mute=false;
+function au(){if(A){if(A.state=='suspended')A.resume();return}
+A=new(window.AudioContext||window.webkitAudioContext)();mg=A.createGain();mg.gain.value=mute?0:1;mg.connect(A.destination);
+const b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+const s=A.createBufferSource();s.buffer=b;s.loop=true;const f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=380;f.Q.value=.7;
+const g=A.createGain();g.gain.value=.13;const l=A.createOscillator();l.frequency.value=.13;const lg=A.createGain();lg.gain.value=220;
+l.connect(lg);lg.connect(f.frequency);l.start();s.connect(f);f.connect(g);g.connect(mg);s.start()}
+function tone(ty,f1,f2,d,v,dl=0){if(!A)return;const t=A.currentTime+dl,o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);
+g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d)}
+function nz(d,v,fq,dl=0){if(!A)return;const t=A.currentTime+dl,n=A.sampleRate*d,b=A.createBuffer(1,n,A.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+const s=A.createBufferSource();s.buffer=b;const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=fq;const g=A.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(mg);s.start(t)}
+const sfx={step:()=>nz(.06,.12,350),shot:(dl=0)=>{nz(.3,.35,1800,dl);tone('sawtooth',220,35,.3,.25,dl)},hurt:()=>{tone('sawtooth',320,70,.45,.3);nz(.2,.2,900)},
+open:()=>{tone('square',100,55,.25,.18);nz(.25,.15,600)},pick:()=>{tone('sine',660,990,.15,.18);tone('sine',880,1320,.2,.18,.12)},
+portal:()=>{tone('sine',180,1400,2,.25);tone('triangle',270,2100,2,.15)},good:()=>tone('sine',520,780,.2,.15)};
+function setMute(v){mute=v;if(mg)mg.gain.value=v?0:1;$('#mu').textContent=v?'🔇':'🔊';$('#mm').textContent='Suara: '+(v?'mati':'hidup')}
+$('#mu').onclick=()=>setMute(!mute);$('#mm').onclick=()=>{au();setMute(!mute)};
+/* ---------- soal ---------- */
+const Q1=[
+[["Sebuah koin dilempar satu kali. Ruang sampelnya adalah…",["{A}","{A, G}","{A, G, A}","{AA, GG}","{G}"],1,"Koin hanya punya dua sisi: Angka (A) dan Gambar (G), jadi S = {A, G}."],
+["Satu dadu dilempar sekali. Banyak titik sampelnya…",["2","4","6","12","36"],2,"Ruang sampel dadu {1,2,3,4,5,6}, maka n(S) = 6."],
+["Peluang muncul mata dadu 4 pada satu lemparan adalah…",["1/2","1/3","1/4","1/6","1/12"],3,"Kejadian A = {4}, n(A)=1, n(S)=6. P(A)=1/6."],
+["Dua koin dilempar bersamaan. Banyak titik sampelnya…",["2","3","4","6","8"],2,"S = {AA, AG, GA, GG}, jadi n(S)=2×2=4."],
+["Kotak perbekalan berisi 3 peluru dan 7 baterai. Satu benda diambil acak. Peluang terambil peluru…",["3/7","7/10","1/10","3/10","1/3"],3,"P = 3 peluru : 10 benda seluruhnya = 3/10."]],
+[["Peluang muncul mata dadu genap pada satu lemparan…",["1/6","1/3","1/2","2/3","5/6"],2,"Genap = {2,4,6}, n=3. P = 3/6 = 1/2."],
+["Peluang muncul mata dadu lebih dari 4…",["1/6","1/3","1/2","2/3","5/6"],1,"Lebih dari 4 = {5,6}, P = 2/6 = 1/3."],
+["Dari satu set kartu bridge (52 kartu) diambil satu. Peluang terambil kartu As…",["1/52","1/26","1/13","1/4","4/5"],2,"Ada 4 As. P = 4/52 = 1/13."],
+["Dua koin dilempar. Peluang muncul paling sedikit satu Angka…",["1/4","1/2","2/3","3/4","1"],3,"Hanya GG yang tidak memuat Angka. P = 1 − 1/4 = 3/4."],
+["Nilai peluang kejadian yang mustahil terjadi adalah…",["−1","0","0,5","1","2"],1,"Kejadian mustahil: n(A)=0, sehingga P(A)=0."]],
+[["Dadu dilempar 60 kali. Frekuensi harapan muncul angka 6…",["6","10","12","30","60"],1,"Fh = P × banyak percobaan = 1/6 × 60 = 10."],
+["Koin dilempar 100 kali. Frekuensi harapan muncul Gambar…",["10","50","25","75","100"],1,"Fh = 1/2 × 100 = 50."],
+["Dua dadu dilempar bersama. Peluang jumlah mata 7…",["1/12","1/9","1/6","1/4","7/36"],2,"Pasangan jumlah 7: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) = 6. P = 6/36 = 1/6."],
+["Peluang monster muncul tiap malam adalah 0,2. Dalam 30 malam, frekuensi harapannya…",["2","3","6","15","20"],2,"Fh = 0,2 × 30 = 6 kali."],
+["Dua dadu dilempar 72 kali. Frekuensi harapan jumlah mata 7…",["6","8","12","18","36"],2,"P(jumlah 7)=1/6, Fh = 1/6 × 72 = 12."]]];
+const BQ=[["Tiga koin dilempar bersamaan. Peluang muncul tepat 2 Angka…",["1/8","1/4","3/8","1/2","5/8"],2,"n(S)=2³=8. Tepat 2 Angka: AAG, AGA, GAA = 3. P = 3/8."],
+["Kotak berisi 5 peluru emas dan 3 peluru perak. Satu diambil acak. Peluang terambil emas…",["3/8","1/2","5/8","3/5","5/3"],2,"P = 5/(5+3) = 5/8."],
+["Dua dadu dilempar bersama. Peluang jumlah mata 8…",["1/6","5/36","1/9","1/12","7/36"],1,"Jumlah 8: (2,6),(3,5),(4,4),(5,3),(6,2) = 5. P = 5/36."]];
+const NM=['Monster Pengintai','Monster Pemburu','Monster Penjagal'],WP=['Pistol Tua','Shotgun Karat','Senapan Serbu'];
+/* ---------- state ---------- */
+let sc='menu',busy=true,lvl=1,hearts=5,score=0,corr=0,loot=0,inv=[],px,py,face=[1,0],keys={},jx=0,jy=0,stepT=0,fx=[],bi=0,bhp=3,boss={x:600,y:300,a:1,lunge:0},portal=0,mon,box,T=0;
+const $h=n=>'♥'.repeat(n)+'<i>'+'♥'.repeat(Math.max(0,(lvl==1?5:3)-n))+'</i>';
+function hud(){$('#hp').innerHTML=$h(Math.max(0,hearts));$('#lv').textContent='Level '+lvl;$('#sk').textContent='Skor '+score;$('#inv').textContent='Tas: '+inv.join(', ')}
+function obj(t){$('#obj').textContent=t}
+const M=h=>{mb.innerHTML=h;m.style.display='flex';busy=true},X=()=>{m.style.display='none';busy=false};
+function say(arr,cb,who='Jurnalis'){let i=0;(function n(){if(i>=arr.length){X();cb&&cb();return}M(`<p class=w>${who}</p><p>${arr[i++]}</p><button class="b go" id=nx>Lanjut</button>`);$('#nx').onclick=n})()}
+function ask(q,label,cb){M(`<p class=w>${label}</p><p>${q[0]}</p>`+q[1].map((o,k)=>`<button class="b o" data-k="${k}">${'ABCDE'[k]}. ${o}</button>`).join('')+'<div id=fb></div>');
+document.querySelectorAll('.o').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=k==q[2];document.querySelectorAll('.o').forEach(e=>{e.onclick=null;if(+e.dataset.k==q[2])e.classList.add('ok')});
+if(ok){score+=100;corr++;sfx.good()}else{b.classList.add('no');hearts--;sfx.hurt()}hud();
+$('#fb').innerHTML=`<p><b>${ok?'Benar.':'Kurang tepat.'}</b> ${q[3]}</p><button class="b go" id=nx>Lanjut</button>`;
+$('#nx').onclick=()=>{if(hearts<=0){X();fail()}else cb(ok)}})}
+function run(qs,title,done){let i=0;(function n(){if(i>=qs.length){X();done();return}ask(qs[i],`${title} · Soal ${i+1}/${qs.length}`,()=>{i++;n()})})()}
+/* ---------- dunia ---------- */
+const B1=[[0,0,500,250],[560,0,400,250],[1020,0,520,250],[1600,0,600,250],[0,650,380,250],[440,650,520,250],[1020,650,460,250],[1540,650,660,250],[480,380,160,130],[1130,330,150,190],[1620,420,160,150]];
+const P2=[[250,200,70,70],[880,200,70,70],[250,530,70,70],[880,530,70,70],[560,640,80,60]];
+let WW,WH,OB;
+function hit(o,X,Y){return X+12>o[0]&&X-12<o[0]+o[2]&&Y+12>o[1]&&Y-12<o[1]+o[3]}
+function setL1(){lvl=1;hearts=5;score=0;corr=0;loot=0;inv=['Korek Api','Pisau Saku'];WW=2200;WH=900;OB=B1;px=120;py=450;
+mon=[[700,330,0],[1300,580,1],[1900,330,2]].map(a=>({x:a[0],y:a[1],t:a[2],on:1}));box=[];hud();obj('Cari jalan keluar. Panah menunjuk monster. Saat panah merah, tekan Tembak atau dekati monsternya.')}
+function setL2(){lvl=2;hearts=3;WW=1200;WH=800;OB=P2;px=600;py=720;bi=0;bhp=3;boss={x:600,y:280,a:1,lunge:0};portal=0;mon=[];box=[];hud();obj('Panah menunjuk bos. Tekan Tembak dari jauh atau dekati bos untuk memicu soal peluang.')}
+function materi(){say(["<b>Tujuan Pembelajaran</b><ul><li>Menentukan ruang sampel dan titik sampel suatu percobaan.</li><li>Menghitung nilai peluang suatu kejadian.</li><li>Menghitung frekuensi harapan.</li></ul>",
+"<b>Materi Inti</b><ul><li><b>Ruang sampel (S)</b>: himpunan semua hasil yang mungkin.</li><li><b>Titik sampel</b>: setiap anggota ruang sampel. n(S) = banyaknya.</li><li><b>Nilai peluang</b>: P(A) = n(A) / n(S), dengan 0 ≤ P(A) ≤ 1.</li><li><b>Frekuensi harapan</b>: Fh(A) = P(A) × banyak percobaan.</li></ul>",
+"<b>Contoh Soal</b><p>Kamu membuka 1 dari 10 pintu rumah kosong. 4 pintu berisi persediaan. Berapa peluang pintu yang kamu buka berisi persediaan? Jika kamu mencoba 50 kali di kota serupa, berapa kali diharapkan menemukan persediaan?</p><p><b>Pembahasan:</b> n(S)=10, n(A)=4, jadi P(A)=4/10=2/5. Fh = 2/5 × 50 = 20 kali.</p>"],()=>{sc='play';busy=false},'Buku Catatan Jurnalis')}
+function startL1(){setL1();$('#hud').style.display='flex';$('#obj').style.display='block';$('#ctl').style.display='block';materi()}
+function fail(){if(lvl==1){say(["Napasmu habis. Kamu terbangun lagi di sudut kota tadi, mengingat apa yang tadi salah. Coba lagi."],startL1,'Kembali ke checkpoint')}else end(false)}
+/* ---------- alur ---------- */
+$('#st').onclick=()=>{au();$('#menu').style.display='none';sc='intro';
+say(["Ugh… kepalaku. Di mana ini? Gedung-gedung retak, kaca pecah, kabut tebal. Tak ada suara selain angin.",
+"Aku jurnalis. Aku meliput sesuatu yang aneh di pinggir kota, lalu semuanya gelap. Berhari-hari hilang dari ingatanku, dan sekarang aku di sini.",
+"Di sakuku hanya ada <b>Korek Api</b> dan <b>Pisau Saku</b>. Aku harus mencari jalan keluar. Bantu aku menjawab dengan teliti. Salah hitung bisa berarti nyawa."],startL1)};
+function end(win){sc='end';busy=true;$('#ctl').style.display='none';const hs=Math.max(0,hearts)*100,tot=corr*100+loot*50+hs;
+const rf=win?`<p class=w>Jurnalis</p><p>Cahaya itu menarikku keluar. Aku selamat, terima kasih. Sebelum kita berpisah, renungkan:</p><ul><li>Soal mana yang paling sulit, dan bagaimana kamu menentukan n(S)?</li><li>Apa beda peluang dengan frekuensi harapan? Beri contoh dari perjalanan tadi.</li></ul><textarea placeholder="Tulis refleksimu di sini"></textarea>`
+:`<p class=w>Pesan kegagalan</p><p>Portal tidak terbuka. Jurnalis terjebak di Kota Senyap selamanya. Ia tidak berhasil kamu selamatkan.</p><p><b>Refleksi belajar:</b></p><ul><li>Hitung dulu n(S) dengan teliti, misal 3 koin memberi 2×2×2 = 8.</li><li>Peluang = n(A)/n(S). Hitung hanya hasil yang sesuai kejadian.</li><li>Frekuensi harapan = peluang × banyak percobaan.</li></ul>`;
+M(`<h2>${win?'Kamu selamat':'Gagal menyelamatkan jurnalis'}</h2><p>Jawaban benar ${corr}×100 + Kotak ${loot}×50 + Sisa hati ${Math.max(0,hearts)}×100</p><p class=sc>${tot} poin</p>${rf}<button class="b go" onclick="location.reload()">Main lagi</button>`)}
+/* ---------- aksi ---------- */
+function dist(a,b){return Math.hypot(a.x-px,a.y-py)}
+function fight(mo,h){mo.on=0;if(h)sfx.hurt();const t=mo.t;say([`${NM[t]} ${h?'menerjang dari balik kabut!':'terkena tembakanmu dan membalas!'}`],()=>run(Q1[t],NM[t],()=>{box.push({x:mo.x,y:mo.y,t});sfx.open();obj('Kotak perbekalan muncul. Dekati dan tekan Kumpulkan.')}),'Peringatan')}
+function tembak(){if(busy||sc!='play')return;sfx.shot();
+const mo=lvl==1?mon.filter(o=>o.on&&Math.hypot(o.x-px,o.y-py)<320).sort((a,b)=>Math.hypot(a.x-px,a.y-py)-Math.hypot(b.x-px,b.y-py))[0]:null;
+if(mo){const d=Math.hypot(mo.x-px,mo.y-py);fx.push({x:px,y:py,dx:(mo.x-px)/d,dy:(mo.y-py)/d,t:0,h:1});mo.on=0;busy=true;setTimeout(()=>fight(mo,0),350);return}
+fx.push({x:px,y:py,dx:face[0],dy:face[1],t:0});if(lvl==2&&bhp>0)bossFire()}
+function bossFire(){boss.cd=150;ask(BQ[bi],`Bos · Tembakan ${bhp==3?1:bhp==2?2:3}/3`,ok=>{X();busy=true;
+if(ok){const n=Math.max(1,inv.length-2);for(let i=0;i<n;i++){setTimeout(()=>{sfx.shot();fx.push({x:px,y:py,dx:(boss.x-px)/dist(boss),dy:(boss.y-py)/dist(boss),t:0,h:1})},i*200)}
+setTimeout(()=>{bhp--;bi++;boss.hit=10;busy=false;if(bhp<=0){busy=true;boss.dead=1;setTimeout(()=>{sfx.portal();portal=1},600);setTimeout(()=>end(true),3600)}},n*200+300)}
+else{boss.lunge=30;setTimeout(()=>{busy=false},700)}})}
+function ambil(){if(busy||sc!='play')return;const b=box.find(b=>!b.got&&Math.hypot(b.x-px,b.y-py)<70);if(!b){obj('Tidak ada kotak perbekalan di dekatmu.');return}
+b.got=1;loot++;sfx.open();setTimeout(sfx.pick,250);inv.push(WP[b.t]);score+=50;hud();say([`Kotak terbuka. Kamu mendapat <b>${WP[b.t]}</b>.`],null,'Perbekalan');
+obj(loot<3?'Cari monster berikutnya.':'Semua senjata terkumpul. Menuju jalan keluar di ujung timur.')}
+$('#bt').onpointerdown=e=>{e.preventDefault();au();tembak()};$('#bk').onpointerdown=e=>{e.preventDefault();au();ambil()};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==' '){e.preventDefault();tembak()}if(e.key.toLowerCase()=='e')ambil()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+const pad=$('#pad'),kn=$('#kn');let pid=null;
+function pm(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const R=r.width/2,d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}
+jx=dx/R;jy=dy/R;kn.style.transform=`translate(${dx}px,${dy}px)`}
+pad.onpointerdown=e=>{au();pid=e.pointerId;pad.setPointerCapture(pid);pm(e)};pad.onpointermove=e=>{if(e.pointerId==pid)pm(e)};
+pad.onpointerup=pad.onpointercancel=()=>{pid=null;jx=jy=0;kn.style.transform=''};
+/* ---------- loop ---------- */
+function upd(){T++;if(busy||sc!='play')return;
+let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+jy;
+const l=Math.hypot(dx,dy);if(l>.15){if(l>1){dx/=l;dy/=l}face=[dx/Math.max(l,1),dy/Math.max(l,1)];const sp=3.2;
+let nx=px+dx*sp,ny=py+dy*sp;if(!OB.some(o=>hit(o,nx,py)))px=nx;if(!OB.some(o=>hit(o,px,ny)))py=ny;px=Math.max(14,Math.min(WW-14,px));py=Math.max(14,Math.min(WH-14,py));
+if(--stepT<=0){sfx.step();stepT=16}}
+if(lvl==1){const mo=mon.find(o=>o.on&&Math.hypot(o.x-px,o.y-py)<60);
+if(mo)fight(mo,1);
+else if(px>2100&&!busy){if(loot<3){px=2060;obj('Gerbang terkunci kabut. Kalahkan ketiga monster dan ambil semua kotak dulu.')}else{busy=true;say(["Gerbang kota terlihat. Di baliknya ada pelataran gelap. Sesuatu yang jauh lebih besar menunggu di sana."],()=>{setL2();busy=false},'Jurnalis')}}}
+if(boss.lunge>0)boss.lunge--;if(boss.cd>0)boss.cd--;else if(lvl==2&&bhp>0&&!boss.dead&&Math.hypot(boss.x-px,boss.y-py)<130)bossFire()}
+const SK='#0B0C0E';
+function bld(o,i){x.fillStyle=SK;x.fillRect(o[0],o[1],o[2],o[3]);x.strokeStyle='#2c3a3d';x.lineWidth=3;x.strokeRect(o[0],o[1],o[2],o[3]);
+for(let r=0;r<o[3]-40;r+=50)for(let c=0;c<o[2]-30;c+=46){const k=(i*7+r/50*3+c/46)%11;x.fillStyle=k==0?'#D9770655':k%4==0?'#1A242699':'#12181a';x.fillRect(o[0]+20+c,o[1]+20+r,22,28);if(k%3==1){x.strokeStyle='#000';x.lineWidth=1;x.beginPath();x.moveTo(o[0]+20+c,o[1]+20+r);x.lineTo(o[0]+42+c,o[1]+48+r);x.stroke()}}}
+function mons(a,s,c,t){x.save();x.translate(a.x,a.y+Math.sin(T/15+a.x)*3);x.fillStyle=c;x.beginPath();x.ellipse(0,0,s,s*1.1,0,0,7);x.fill();
+x.fillStyle=t;for(let i=-1;i<2;i+=2){x.beginPath();x.arc(i*s*.35,-s*.2,s*.16,0,7);x.fill()}x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.moveTo(-s*.4,s*.35);for(let i=0;i<5;i++)x.lineTo(-s*.4+i*s*.2+s*.1,s*(i%2?.35:.55));x.stroke();x.restore()}
+function draw(){x.clearRect(0,0,W,H);if(!WW){return}
+let cx=WW<W?(WW-W)/2:Math.max(0,Math.min(WW-W,px-W/2)),cy=WH<H?(WH-H)/2:Math.max(0,Math.min(WH-H,py-H/2));
+x.fillStyle='#0B0C0E';x.fillRect(0,0,W,H);x.save();x.translate(-cx,-cy);x.fillStyle='#1A2426';x.fillRect(0,0,WW,WH);
+if(lvl==1){x.fillStyle='#15191b';x.fillRect(0,250,WW,400);x.strokeStyle='#3a4a4d';x.setLineDash([30,30]);x.lineWidth=3;x.beginPath();x.moveTo(0,450);x.lineTo(WW,450);x.stroke();x.setLineDash([]);
+x.strokeStyle='#0B0C0E';x.lineWidth=2;for(let i=0;i<40;i++){const a=(i*137)%WW,b=260+(i*89)%380;x.beginPath();x.moveTo(a,b);x.lineTo(a+40,b+20);x.lineTo(a+70,b+14);x.stroke()}
+B1.forEach(bld);const ex=loot>=3;x.fillStyle=ex?'#F8FAFC33':'#9E2A2B33';x.fillRect(2100,250,100,400);
+mon.forEach(o=>o.on&&mons(o,24+o.t*8,['#3d2a2c','#4a2326','#5a1c1f'][o.t],'#EAB308'));
+box.forEach(b=>{if(b.got)return;x.fillStyle='#D97706';x.fillRect(b.x-16,b.y-12,32,24);x.strokeStyle='#000';x.strokeRect(b.x-16,b.y-12,32,24);x.fillStyle='#fde68a';x.fillRect(b.x-3,b.y-3,6,6)})}
+else{x.fillStyle='#10171a';for(let i=0;i<30;i++){x.fillRect((i*211)%WW,(i*137)%WH,60,2)}x.fillStyle='#0B0C0E';x.fillRect(0,0,WW,40);x.fillRect(0,0,40,WH);x.fillRect(WW-40,0,40,WH);x.fillRect(0,WH-40,WW,40);
+P2.forEach((o,i)=>{x.fillStyle='#232b2d';x.fillRect(o[0],o[1],o[2],o[3]);x.fillStyle='#0B0C0E';x.fillRect(o[0]+8,o[1]+8,o[2]-16,o[3]-16)});
+if(portal){const r=40+Math.sin(T/8)*6+Math.min(T%1000,0);x.fillStyle='#F8FAFC';x.shadowColor='#fff';x.shadowBlur=60;x.beginPath();x.ellipse(boss.x,boss.y,34,66,0,0,7);x.fill();x.shadowBlur=0}
+else{const bx=boss.x,by=boss.y+(boss.lunge>0?Math.sin(boss.lunge/30*3.14)*140:0);x.globalAlpha=boss.dead?.3:1;
+x.fillStyle=boss.hit-->0?'#F8FAFC':'#3a1517';x.beginPath();x.ellipse(bx,by,70,80,0,0,7);x.fill();x.fillStyle='#9E2A2B';for(let i=-1;i<2;i+=2){x.beginPath();x.arc(bx+i*26,by-18,10,0,7);x.fill()}
+x.strokeStyle='#0B0C0E';x.lineWidth=4;x.beginPath();x.moveTo(bx-35,by+30);for(let i=0;i<8;i++)x.lineTo(bx-35+i*10+5,by+(i%2?30:52));x.stroke();x.globalAlpha=1;
+x.fillStyle='#000';x.fillRect(bx-60,by-100,120,8);x.fillStyle='#9E2A2B';x.fillRect(bx-60,by-100,120*bhp/3,8)}}
+x.fillStyle='#F8FAFC';x.beginPath();x.arc(px,py,12,0,7);x.fill();x.fillStyle='#1A2426';x.beginPath();x.arc(px+face[0]*5,py+face[1]*5,5,0,7);x.fill();
+fx=fx.filter(f=>f.t++<14);fx.forEach(f=>{x.strokeStyle=f.h?'#EAB308':'#F8FAFC';x.lineWidth=3;x.beginPath();x.moveTo(f.x+f.dx*f.t*24,f.y+f.dy*f.t*24);x.lineTo(f.x+f.dx*(f.t*24+26),f.y+f.dy*(f.t*24+26));x.stroke()});
+x.restore();
+const sx=px-cx,sy=py-cy,R=lvl==1?280:230,g=x.createRadialGradient(sx,sy,30,sx,sy,R);g.addColorStop(0,'rgba(11,12,14,0)');g.addColorStop(1,portal?'rgba(11,12,14,.55)':'rgba(11,12,14,.96)');x.fillStyle=g;x.fillRect(0,0,W,H);
+const tg=lvl==1?mon.filter(o=>o.on):(bhp>0&&!boss.dead?[boss]:[]);
+tg.forEach(o=>{const d=Math.hypot(o.x-px,o.y-py);if(lvl==1&&d>420)return;const a=Math.atan2(o.y-py,o.x-px);x.save();x.translate(sx+Math.cos(a)*46,sy+Math.sin(a)*46);x.rotate(a);x.fillStyle=d<320?'#9E2A2B':'#D97706';x.strokeStyle='#F8FAFC';x.lineWidth=1.5;x.beginPath();x.moveTo(15,0);x.lineTo(-8,-10);x.lineTo(-8,10);x.closePath();x.fill();x.stroke();x.restore()});
+if(hearts<=1&&hearts>0){x.fillStyle='rgba(158,42,43,'+(.12+.06*Math.sin(T/10))+')';x.fillRect(0,0,W,H)}}
+(function loop(){upd();draw();requestAnimationFrame(loop)})();
+</script></body></html>
